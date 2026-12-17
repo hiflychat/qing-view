@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "qingview-eye-care",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "REMINDER_SCHEDULER",
+        "class_name": "ReminderScheduler"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["ReminderScheduler"]
+    }
+  ],
+  "vars": {
+    "VAPID_PUBLIC_KEY": "BEl9H2z5qK9yRcFebrU3U5p4Rt0O-DOpNYK_t8AoBLNulOVKAhKV-OSTUzT9Ny88fJ0ZZU3LTc1FVVplDNdzhaQ",
+    "VAPID_SUBJECT": "mailto:admin@hifly512.ggff.net"
+  },
+  "routes": [
+    {
+      "pattern": "qingview.hifly512.ggff.net",
+      "custom_domain": true
+    }
+  ]
+}

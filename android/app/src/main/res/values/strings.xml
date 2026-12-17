@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Qing View</string>
+    <string name="title_activity_main">Qing View</string>
+    <string name="package_name">net.ggff.hifly512.qingview</string>
+    <string name="custom_url_scheme">net.ggff.hifly512.qingview</string>
+</resources>

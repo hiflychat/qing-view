@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="night" data-accent="emerald">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>20:00 专注 - Qing View</title>
+    <meta
+      name="description"
+      content="Qing View — 极简 20-20-20 护眼与起身漫步提醒。"
+    />
+    <meta name="theme-color" content="#222233" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Qing View" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23222233'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%236ee7b7' stroke-width='3'/%3E%3Cpath d='M15 32C21 23 43 23 49 32C43 41 21 41 15 32Z' fill='none' stroke='%23e2e4ff' stroke-width='2.6'/%3E%3Ccircle cx='32' cy='32' r='6.5' fill='%236ee7b7'/%3E%3C/svg%3E"
+    />
+    <link rel="manifest" href="/manifest.webmanifest" />
+  </head>
+  <body>
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <button
+        id="menu-btn"
+        class="icon-btn hamburger-btn"
+        type="button"
+        aria-label="打开设置"
+        title="设置"
+      >
+        <span class="bar bar-top"></span>
+        <span class="bar bar-bottom"></span>
+      </button>
+
+      <div class="task-switcher" id="task-switcher">
+        <button
+          id="stats-btn"
+          class="icon-btn"
+          type="button"
+          aria-label="统计"
+          title="统计"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="11" width="3.5" height="9" rx="1"></rect>
+            <rect x="10.25" y="5" width="3.5" height="15" rx="1"></rect>
+            <rect x="16.5" y="8" width="3.5" height="12" rx="1"></rect>
+          </svg>
+        </button>
+
+        <select id="task-select" class="task-select" aria-label="场景"></select>
+
+        <button
+          id="tasks-btn"
+          class="icon-btn"
+          type="button"
+          aria-label="管理场景"
+          title="管理场景"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 17.25V20h2.75L17.81 8.94l-2.75-2.75L4 17.25zm15.71-9.04a1 1 0 0 0 0-1.41l-2.51-2.51a1 1 0 0 0-1.41 0l-1.96 1.96 3.92 3.92 1.96-1.96z"
+            ></path>
+          </svg>
+        </button>
+
+        <button
+          id="share-btn"
+          class="icon-btn"
+          type="button"
+          aria-label="分享"
+          title="分享给朋友"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M18 16.08a2.91 2.91 0 0 0-1.96.77L8.91 12.7a3.27 3.27 0 0 0 0-1.39l7.02-4.11A2.99 2.99 0 1 0 15 5a2.9 2.9 0 0 0 .09.7L8.07 9.81a3 3 0 1 0 0 4.38l7.02 4.12c-.05.22-.09.45-.09.69a3 3 0 1 0 3-2.92z"
+            ></path>
+          </svg>
+        </button>
+      </div>
+
+      <button
+        id="pip-btn"
+        class="icon-btn"
+        type="button"
+        aria-label="画中画"
+        title="画中画 (PIP)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z"
+          ></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main Centered Timer Stage -->
+    <main id="main" class="main-stage">
+      <section class="timer-ring-box" id="timer-box" aria-label="计时器">
+        <svg class="timer-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <circle id="ring-secondary" cx="50" cy="50" r="46"></circle>
+          <circle
+            id="ring-progress"
+            cx="50"
+            cy="50"
+            r="46"
+            pathLength="100"
+            stroke-dasharray="100.2"
+            stroke-dashoffset="0"
+          ></circle>
+        </svg>
+
+        <div class="timer-inner">
+          <div id="time-display" class="time-display">20:00</div>
+          <div id="phase-label" class="phase-label">专注</div>
+          <div id="live-cue" class="live-cue" hidden></div>
+
+          <button
+            id="play-pause-btn"
+            class="play-pause-btn"
+            type="button"
+            aria-label="开始计时"
+            title="开始 / 暂停 (空格)"
+          >
+            <svg id="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.86-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14z"></path>
+            </svg>
+            <svg id="pause-icon" viewBox="0 0 24 24" aria-hidden="true" hidden>
+              <rect x="6" y="4.5" width="4.5" height="15" rx="1.2"></rect>
+              <rect x="13.5" y="4.5" width="4.5" height="15" rx="1.2"></rect>
+            </svg>
+          </button>
+
+          <div id="walk-pacer" class="walk-pacer" hidden>
+            <span class="pacer-dot"></span>
+            <span id="walk-pacer-text">原地 · 0 步</span>
+          </div>
+        </div>
+      </section>
+
+      <p id="cycle-whisper" class="cycle-whisper" hidden></p>
+    </main>
+
+    <!-- Bottom Bar -->
+    <footer class="bottom-bar">
+      <button
+        id="reset-btn"
+        class="icon-btn"
+        type="button"
+        aria-label="重置"
+        title="重置本轮"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"></path>
+        </svg>
+      </button>
+
+      <div class="bottom-center">
+        <div id="round-pill" class="round-pill" title="当前轮次">1 / 2</div>
+        <button
+          id="open-guide-btn"
+          class="leaf-btn"
+          type="button"
+          aria-label="小憩卡片"
+          title="小憩卡片"
+        >
+          🌿
+        </button>
+      </div>
+
+      <div class="bottom-right">
+        <div id="volume-wrap" class="volume-wrap" hidden>
+          <div class="volume-popover" id="volume-popover">
+            <span id="volume-readout" class="volume-readout">65</span>
+            <input
+              id="volume-slider"
+              class="volume-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="65"
+              aria-label="音量"
+            />
+            <button id="mute-btn" class="mini-icon-btn" type="button" title="静音">🔇</button>
+          </div>
+          <button
+            id="volume-btn"
+            class="icon-btn"
+            type="button"
+            aria-label="音量"
+            title="环境音音量"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"
+              ></path>
+            </svg>
+          </button>
+        </div>
+
+        <button
+          id="next-btn"
+          class="icon-btn"
+          type="button"
+          aria-label="下一阶段"
+          title="下一阶段"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"></path>
+          </svg>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Minimalist Poetic Rest Modal -->
+    <div id="rest-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+      <div class="modal-card rest-modal-card">
+        <div class="rest-modal-top">
+          <span id="rest-badge" class="rest-badge">20 · 20 · 20</span>
+          <div class="rest-top-actions">
+            <button
+              id="rest-quote-btn"
+              class="icon-mini-btn"
+              type="button"
+              title="换一句"
+              aria-label="换一句"
+            >
+              ↻
+            </button>
+            <button id="rest-close-x" class="close-x-btn" type="button" aria-label="关闭">✕</button>
+          </div>
+        </div>
+
+        <div class="breathing-orb" aria-hidden="true"></div>
+
+        <blockquote id="rest-quote" class="rest-quote"></blockquote>
+
+        <div id="rest-tokens" class="rest-tokens"></div>
+
+        <div class="rest-actions">
+          <button id="rest-start-btn" class="primary-btn" type="button">开始远眺 · 20s</button>
+          <div class="rest-sub-actions">
+            <button id="rest-snooze-btn" class="ghost-btn" type="button">稍后 5 分钟</button>
+            <button id="rest-skip-btn" class="ghost-btn" type="button">跳过</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Overlay -->
+    <aside id="settings-overlay" class="overlay-panel" aria-label="设置" hidden>
+      <div class="overlay-header">
+        <div class="overlay-header-inner">
+          <h1>设置</h1>
+          <button id="close-settings-btn" class="close-x-btn" type="button" aria-label="关闭设置">✕</button>
+        </div>
+      </div>
+
+      <div class="overlay-body">
+        <section class="settings-section">
+          <h2>节律</h2>
+
+          <div id="preset-grid" class="preset-grid"></div>
+          <div id="guardrail-alert" class="guardrail-alert" hidden></div>
+
+          <div class="setting-row">
+            <label for="input-focus">专注时长（分 · 上限 45）</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-step="focus" data-delta="-5">−</button>
+              <input id="input-focus" type="number" min="5" max="45" value="20" />
+              <button type="button" class="stepper-btn" data-step="focus" data-delta="5">+</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <label for="input-eye">远眺时长（秒 · 下限 20）</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-step="eye" data-delta="-10">−</button>
+              <input id="input-eye" type="number" min="20" max="120" value="20" />
+              <button type="button" class="stepper-btn" data-step="eye" data-delta="10">+</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <label for="input-stand">漫步时长（分）</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-step="stand" data-delta="-1">−</button>
+              <input id="input-stand" type="number" min="1" max="15" value="5" />
+              <button type="button" class="stepper-btn" data-step="stand" data-delta="1">+</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <label for="input-rounds">漫步间隔（轮）</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-step="rounds" data-delta="-1">−</button>
+              <input id="input-rounds" type="number" min="1" max="3" value="2" />
+              <button type="button" class="stepper-btn" data-step="rounds" data-delta="1">+</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>外观</h2>
+          <div class="setting-row">
+            <label for="select-theme">主题</label>
+            <select id="select-theme" class="setting-select"></select>
+          </div>
+          <div class="setting-row setting-row-col">
+            <label>强调色</label>
+            <div id="accent-swatches" class="swatch-row"></div>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>声音与提醒</h2>
+          <div class="setting-row">
+            <label for="select-tone">提示音</label>
+            <div class="inline-controls">
+              <select id="select-tone" class="setting-select">
+                <option value="chime">风铃</option>
+                <option value="bowl">颂钵</option>
+                <option value="bell">双音</option>
+                <option value="silent">静音</option>
+              </select>
+              <button id="test-tone-btn" class="secondary-btn compact-btn" type="button">试听</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <label for="select-ambient">环境音</label>
+            <div class="inline-controls">
+              <select id="select-ambient" class="setting-select">
+                <option value="off">关闭</option>
+                <option value="pink">粉红柔噪</option>
+                <option value="rain">细雨</option>
+                <option value="white">白噪音</option>
+              </select>
+              <button id="test-ambient-btn" class="secondary-btn compact-btn" type="button">试听</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <label for="select-notifications">桌面通知</label>
+            <select id="select-notifications" class="setting-select">
+              <option value="enabled">开启</option>
+              <option value="silent">静默</option>
+              <option value="disabled">关闭</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label>锁屏推送</label>
+            <div class="inline-controls">
+              <button id="push-toggle-btn" class="secondary-btn compact-btn" type="button">
+                开启
+              </button>
+              <button id="push-test-btn" class="secondary-btn compact-btn" type="button" hidden>
+                5秒测试
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>偏好</h2>
+          <div class="setting-row">
+            <label for="select-rest-modal">到点弹窗</label>
+            <select id="select-rest-modal" class="setting-select">
+              <option value="on">开启</option>
+              <option value="off">关闭</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label for="select-cadence">漫步节拍</label>
+            <select id="select-cadence" class="setting-select">
+              <option value="on">开启</option>
+              <option value="off">关闭</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label for="select-auto-break">自动开始休息</label>
+            <select id="select-auto-break" class="setting-select">
+              <option value="off">手动</option>
+              <option value="on">自动</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label for="select-auto-focus">自动下一轮</label>
+            <select id="select-auto-focus" class="setting-select">
+              <option value="off">手动</option>
+              <option value="on">自动</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label for="select-pip-method">画中画</label>
+            <select id="select-pip-method" class="setting-select">
+              <option value="document">文档画中画</option>
+              <option value="canvas">画布画中画</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label for="select-pip-dbl">双击还原</label>
+            <select id="select-pip-dbl" class="setting-select">
+              <option value="on">开启</option>
+              <option value="off">关闭</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <label>数据备份</label>
+            <div class="inline-controls">
+              <button id="export-backup-btn" class="secondary-btn compact-btn" type="button">导出</button>
+              <label class="secondary-btn compact-btn file-btn">
+                恢复
+                <input id="import-backup-input" type="file" accept=".json" hidden />
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <p class="quiet-footer">Qing View — 愿你眼眸常晴</p>
+      </div>
+    </aside>
+
+    <!-- Tasks Overlay -->
+    <aside id="tasks-overlay" class="overlay-panel" aria-label="场景" hidden>
+      <div class="overlay-header">
+        <div class="overlay-header-inner">
+          <h1>场景</h1>
+          <button id="close-tasks-btn" class="close-x-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+      </div>
+
+      <div class="overlay-body">
+        <div id="tasks-list" class="tasks-list"></div>
+
+        <form id="new-task-form" class="new-task-form">
+          <input
+            id="new-task-input"
+            type="text"
+            maxlength="25"
+            placeholder="新场景名称"
+            required
+          />
+          <button class="primary-btn compact-btn" type="submit">添加</button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Statistics Overlay -->
+    <aside id="stats-overlay" class="overlay-panel" aria-label="统计" hidden>
+      <div class="overlay-header">
+        <div class="overlay-header-inner">
+          <h1>统计</h1>
+          <button id="close-stats-btn" class="close-x-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+      </div>
+
+      <div class="overlay-body stats-body">
+        <div class="stats-toolbar">
+          <div id="stats-task-chips" class="chip-row"></div>
+          <div class="stats-toolbar-right">
+            <select id="stats-period-select" class="setting-select">
+              <option value="today">今日</option>
+              <option value="week" selected>近 7 天</option>
+              <option value="month">近 30 天</option>
+              <option value="year">今年</option>
+              <option value="all">全部</option>
+            </select>
+            <button id="copy-checkin-btn" class="primary-btn compact-btn" type="button">
+              复制打卡
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">远眺</span>
+            <strong id="kpi-eye" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">漫步</span>
+            <strong id="kpi-stand" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">步数</span>
+            <strong id="kpi-steps" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">连续</span>
+            <strong id="kpi-streak" class="kpi-value">0 天</strong>
+          </div>
+        </div>
+
+        <p id="stats-remark" class="stats-remark"></p>
+
+        <section class="stats-section">
+          <h2>场景占比</h2>
+          <div class="pie-layout">
+            <svg id="stats-pie" class="stats-pie" viewBox="0 0 220 220"></svg>
+            <div id="stats-pie-legend" class="pie-legend"></div>
+          </div>
+        </section>
+
+        <section class="stats-section">
+          <h2>时段分布</h2>
+          <div id="chart-time-of-day" class="bar-chart"></div>
+        </section>
+
+        <section class="stats-section">
+          <h2>每周分布</h2>
+          <div id="chart-weekday" class="bar-chart"></div>
+        </section>
+
+        <section class="stats-section">
+          <details class="records-accordion">
+            <summary>历史记录</summary>
+            <div id="stats-records-grid" class="records-grid"></div>
+          </details>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Share Modal -->
+    <div id="share-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+      <div class="modal-card share-modal-card">
+        <div class="rest-modal-top">
+          <span class="rest-badge">分享给朋友</span>
+          <button id="share-close-x" class="close-x-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+
+        <div class="share-form">
+          <label class="field-label">
+            署名（可选）
+            <input id="share-from-input" type="text" maxlength="16" placeholder="你的名字" />
+          </label>
+          <label class="field-label">
+            寄语（可选）
+            <input
+              id="share-note-input"
+              type="text"
+              maxlength="80"
+              placeholder="看屏幕久了，歇歇眼，起来走几步。"
+            />
+          </label>
+          <div id="share-preview-box" class="share-preview-box"></div>
+        </div>
+
+        <div class="rest-actions">
+          <button id="copy-share-link-btn" class="primary-btn" type="button">复制链接</button>
+          <div class="rest-sub-actions">
+            <button id="share-cancel-btn" class="ghost-btn" type="button">关闭</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Friend Greeting Postcard (Only opened on ?from=... share links) -->
+    <div id="welcome-modal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+      <div class="modal-card rest-modal-card welcome-card">
+        <span id="welcome-badge" class="rest-badge">Qing View</span>
+        <div class="breathing-orb" aria-hidden="true"></div>
+        <blockquote id="welcome-quote" class="rest-quote"></blockquote>
+        <p id="welcome-rhythm" class="welcome-rhythm"></p>
+        <div class="rest-actions">
+          <button id="welcome-start-btn" class="primary-btn" type="button">开启</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
