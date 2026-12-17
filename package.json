@@ -11,7 +11,7 @@
     "deploy": "npm run build && npx wrangler deploy"
   },
   "devDependencies": {
-    "@capacitor/android": "^9.2.0",
+    "@capacitor/android": "^8.7.1",
     "@capacitor/cli": "^8.7.1",
     "@cloudflare/workers-types": "^5.20261216.1",
     "typescript": "^5.7.3",
@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@block65/webcrypto-web-push": "^2.0.0",
-    "@capacitor/core": "^9.2.0",
-    "@capacitor/local-notifications": "^9.0.0"
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/local-notifications": "^8.3.1"
   }
 }
