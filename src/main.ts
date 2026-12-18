@@ -192,8 +192,17 @@ class QingViewApp {
 
     if (this.nativeNotify.isNative()) {
       const ok = await this.nativeNotify.ensureReady();
-      toggleBtn.textContent = ok ? '原生提醒已开' : '开启权限';
-      testBtn.hidden = !ok;
+      const caps = await this.nativeNotify.getIslandCapabilities();
+      if (!ok) {
+        toggleBtn.textContent = '开启权限';
+        testBtn.hidden = true;
+      } else if (caps?.supportsLiveUpdates && !caps.canPostPromoted) {
+        toggleBtn.textContent = '开启超级岛';
+        testBtn.hidden = false;
+      } else {
+        toggleBtn.textContent = '超级岛/通知设置';
+        testBtn.hidden = false;
+      }
       return;
     }
 
@@ -237,6 +246,12 @@ class QingViewApp {
         void this.push.schedule({ fireAtMs, title, body, tag: 'qingview-rest' });
       }
       if (canNative) {
+        void this.nativeNotify.startLiveIsland({
+          title: 'Qing View · 专注',
+          body: `${s.focusMinutes} 分钟护眼周期 · 结束后远眺 6 米外`,
+          chipText: '专注',
+          endTimestamp: fireAtMs,
+        });
         void this.nativeNotify.schedule({ fireAtMs, title, body });
       }
     } else {
@@ -245,6 +260,14 @@ class QingViewApp {
         void this.push.schedule({ fireAtMs, title, body: quote, tag: 'qingview-focus' });
       }
       if (canNative) {
+        const isStand = snap.phase === 'standBreak';
+        const target = computeWalkTarget(isStand ? 'standBreak' : 'eyeBreak', s);
+        void this.nativeNotify.startLiveIsland({
+          title: isStand ? 'Qing View · 漫步' : 'Qing View · 远眺',
+          body: isStand ? `起身或原地走 ${target.recommendedSteps} 步` : '望向 6 米外 · 轻缓眨眼',
+          chipText: isStand ? '漫步' : '远眺',
+          endTimestamp: fireAtMs,
+        });
         void this.nativeNotify.schedule({ fireAtMs, title, body: quote });
       }
     }
@@ -960,10 +983,11 @@ class QingViewApp {
     });
     byId('rest-close-x').addEventListener('click', () => this.closeRestModal());
 
-    // PIP
+    // PIP (on Android native APK, shortcut to Super Island / Live Updates notification settings)
     byId('pip-btn').addEventListener('click', async () => {
       if (this.nativeNotify.isNative()) {
-        this.showToast('安卓客户端已自动支持后台与锁屏提醒');
+        this.showToast('正在打开超级岛 / 实时通知设置');
+        await this.nativeNotify.openIslandSettings();
         return;
       }
       if (isIosDevice()) {
@@ -1129,7 +1153,10 @@ class QingViewApp {
       if (this.nativeNotify.isNative()) {
         const ok = await this.nativeNotify.ensureReady();
         await this.refreshPushUI();
-        this.showToast(ok ? '安卓原生锁屏提醒已开启' : '请在系统设置中允许 Qing View 通知');
+        if (!ok) {
+          this.showToast('请在系统设置中允许 Qing View 通知');
+        }
+        await this.nativeNotify.openIslandSettings();
         return;
       }
       if (this.push.isSubscribed()) {

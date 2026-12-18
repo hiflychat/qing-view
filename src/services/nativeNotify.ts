@@ -1,8 +1,30 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
 const CHANNEL_ID = 'qingview-reminders';
 const REMINDER_NOTIFICATION_ID = 1001;
+
+interface LiveIslandCapabilities {
+  apiLevel: number;
+  manufacturer: string;
+  supportsLiveUpdates: boolean;
+  canPostPromoted: boolean;
+  xiaomiFocusGranted: boolean;
+}
+
+interface LiveIslandBridge {
+  startLive(options: {
+    title: string;
+    body: string;
+    chipText: string;
+    endTimestamp: number;
+  }): Promise<{ ok: boolean; apiLevel: number; xiaomiFocusGranted: boolean }>;
+  stopLive(): Promise<{ ok: boolean }>;
+  getCapabilities(): Promise<LiveIslandCapabilities>;
+  openIslandSettings(): Promise<void>;
+}
+
+const LiveIsland = registerPlugin<LiveIslandBridge>('LiveIsland');
 
 export class NativeNotifyService {
   private channelReady = false;
@@ -41,6 +63,49 @@ export class NativeNotifyService {
     }
   }
 
+  async getIslandCapabilities(): Promise<LiveIslandCapabilities | null> {
+    if (!this.isNative()) return null;
+    try {
+      return await LiveIsland.getCapabilities();
+    } catch {
+      return null;
+    }
+  }
+
+  async openIslandSettings(): Promise<void> {
+    if (!this.isNative()) return;
+    try {
+      await LiveIsland.openIslandSettings();
+    } catch {
+      // ignore
+    }
+  }
+
+  async startLiveIsland(params: {
+    title: string;
+    body: string;
+    chipText: string;
+    endTimestamp: number;
+  }): Promise<void> {
+    if (!this.isNative()) return;
+    const ready = await this.ensureReady();
+    if (!ready) return;
+    try {
+      await LiveIsland.startLive(params);
+    } catch {
+      // ignore if native bridge unavailable
+    }
+  }
+
+  async stopLiveIsland(): Promise<void> {
+    if (!this.isNative()) return;
+    try {
+      await LiveIsland.stopLive();
+    } catch {
+      // ignore
+    }
+  }
+
   async schedule(params: { fireAtMs: number; title: string; body: string }): Promise<void> {
     if (!this.isNative()) return;
     const ready = await this.ensureReady();
@@ -69,6 +134,7 @@ export class NativeNotifyService {
 
   async cancel(): Promise<void> {
     if (!this.isNative()) return;
+    await this.stopLiveIsland();
     try {
       await LocalNotifications.cancel({ notifications: [{ id: REMINDER_NOTIFICATION_ID }] });
     } catch {
